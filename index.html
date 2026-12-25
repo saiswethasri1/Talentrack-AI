@@ -1,0 +1,1216 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Talentrack AI</title>
+<meta name="claude:search" content="Talentrack AI is a colourful job search dashboard with a profile form, resume upload and analysis, one-click search links for major job sites and an AI career coach chat. Also called a career portal or job finder.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: top task pills, welcome and progress, one search row, profile column on the left, site links, AI matches and chat on the right. */
+:root{
+  --bg1:#ffe0d2; --bg2:#e6dcff; --bg3:#cde8ff;
+  --card:#ffffff; --fg:#171a26; --muted:#5f6679; --line:#e1e3ec; --field:#f4f5fa;
+  --btn:#171a26; --btn-fg:#ffffff; --hot:#ff5c39; --pill-on:#ff5c39; --pill-on-fg:#171a26;
+  --user:#e6dcff; --warn:#a4380f;
+  --c1:#ffd3c7; --c2:#cdf0de; --c3:#cfe3ff; --c4:#fff0b0; --c5:#e3d5ff; --c6:#ffd1e8; --on-card:#171a26;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg1:#2a1620; --bg2:#1a1838; --bg3:#0f2536;
+  --card:#1a1e2d; --fg:#eceff8; --muted:#9ba3ba; --line:#2c3247; --field:#232840;
+  --btn:#ff8a6b; --btn-fg:#1a1e2d; --hot:#ff8a6b; --pill-on:#ff8a6b; --pill-on-fg:#1a1e2d;
+  --user:#2d2a58; --warn:#ff9b73; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg1:#2a1620; --bg2:#1a1838; --bg3:#0f2536;
+  --card:#1a1e2d; --fg:#eceff8; --muted:#9ba3ba; --line:#2c3247; --field:#232840;
+  --btn:#ff8a6b; --btn-fg:#1a1e2d; --hot:#ff8a6b; --pill-on:#ff8a6b; --pill-on-fg:#1a1e2d;
+  --user:#2d2a58; --warn:#ff9b73; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3)) fixed var(--bg2);color:var(--fg);font:15px/1.55 var(--font-body);
+  padding-block:16px 32px;padding-left:max(clamp(16px,2.5vw,48px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,2.5vw,48px),env(safe-area-inset-right,0px));min-height:100vh}
+.shell{max-width:none;width:100%;margin:0;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font:700 18px var(--font-head);display:flex;align-items:center;gap:10px}
+.wm{font:700 22px/1 var(--font-head);letter-spacing:-.02em}
+.wm b{color:var(--hot);font-weight:700}
+.aib{font:700 11px/1 var(--font-body);letter-spacing:.04em;background:linear-gradient(90deg,#ff5c39,#ffb300);color:#171a26;border-radius:99px;padding:3px 8px;margin-left:7px;vertical-align:middle}
+.tagline{margin:0 0 6px;color:var(--muted);font-size:15px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font:700 16px var(--font-head)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;background:var(--card);padding:5px;border-radius:999px;border:1px solid var(--line)}
+.pill{font:inherit;font-size:14px;font-weight:500;border:0;background:transparent;color:var(--fg);padding:7px 14px;border-radius:999px;cursor:pointer}
+a.pill{text-decoration:none;display:inline-block}
+.pill[aria-pressed="true"]{background:var(--pill-on);color:var(--pill-on-fg)}
+h1{font:700 clamp(28px,5vw,44px)/1.1 var(--font-head);margin:8px 0 6px;text-wrap:balance}
+h2{font:700 18px var(--font-head);margin:6px 0 0}
+.stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:0 0 8px}
+.bar{height:8px;background:var(--card);border-radius:99px;overflow:hidden;max-width:420px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5c39,#ffb300,#2ec48a,#3b82f6);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.search{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;align-items:end;padding:20px;border-radius:20px}
+.search .btn{grid-column:1/-1;justify-self:end;min-height:44px;display:flex;align-items:center;justify-content:center}
+label{font-size:13px;font-weight:600;color:var(--fg);display:block;margin-bottom:5px}
+input,textarea,select{width:100%;min-height:44px;font:inherit;font-size:14px;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 13px;transition:border-color .15s}
+input:hover,textarea:hover,select:hover{border-color:var(--muted)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%238a91a6' stroke-width='1.8' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 13px center}
+textarea.short{min-height:64px}
+textarea{resize:vertical;min-height:92px}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;background:var(--btn);color:var(--btn-fg);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.side,.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ai{background:linear-gradient(160deg,var(--c5),var(--c6));color:var(--on-card);border:0}
+.ai label{color:var(--on-card)}
+.ai h3,.fl h3{font:700 18px var(--font-head);margin:0 0 4px}
+.ai p{margin:0 0 10px;font-size:13px;opacity:.8}
+.ai textarea{background:#ffffffb0;color:var(--on-card);border-color:#ffffff}
+.ai .btn{width:100%;margin-top:10px;background:#171a26;color:#fff}
+.fl{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.job{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;color:var(--on-card);min-width:0}
+.job:nth-child(6n+1){background:var(--c1)}.job:nth-child(6n+2){background:var(--c2)}.job:nth-child(6n+3){background:var(--c3)}
+.job:nth-child(6n+4){background:var(--c4)}.job:nth-child(6n+5){background:var(--c5)}.job:nth-child(6n+6){background:var(--c6)}
+.job h3{font:700 17px/1.25 var(--font-head);margin:0;overflow-wrap:anywhere}
+.job p{margin:0;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;background:#ffffffa8;border-radius:99px;padding:2px 9px;color:var(--on-card)}
+.job .acts{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+.job .btn{background:#171a26;color:#fff}
+.job .btn.ghost{background:#ffffffa8;color:var(--on-card);border:0}
+.hint{color:var(--muted);font-size:14px}
+.ats-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ats-main{display:flex;align-items:center;gap:20px;margin-top:14px;flex-wrap:wrap}
+.gauge{--p:0;--gc:#f59e0b;width:124px;height:124px;border-radius:50%;background:conic-gradient(var(--gc) calc(var(--p) * 1%),var(--line) 0);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.gauge::before{content:'';position:absolute;inset:11px;border-radius:50%;background:var(--card)}
+.gauge span,.gauge small{position:relative}
+.gauge span{font:700 34px/1 var(--font-head)}
+.gauge small{color:var(--muted);font-size:12px}
+.ats-txt{flex:1;min-width:200px}
+.ats-txt h3{margin:0 0 4px;font:700 20px var(--font-head)}
+.ats-txt p{margin:0}
+.ats-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.ats-cols h4{margin:0 0 8px;font:700 14px var(--font-head);color:var(--muted)}
+.ats-cols ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.ats .tag{background:var(--field);color:var(--fg)}
+@media (max-width:760px){.ats-cols{grid-template-columns:minmax(0,1fr)}}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mbox{background:var(--card);color:var(--fg);border-radius:20px;width:min(980px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font:700 18px var(--font-head);overflow-wrap:anywhere}
+.mx{font:inherit;font-size:26px;line-height:1;border:0;background:transparent;color:var(--fg);cursor:pointer;padding:4px 10px;border-radius:8px}
+.mbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 18px;overflow:auto}
+.mpane{min-width:0}
+.mpane h4{margin:0 0 8px;font:700 14px var(--font-head);color:var(--muted)}
+.prev{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:60vh;min-height:120px;overflow:auto}
+.prev pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--font-body)}
+.prev img{max-width:100%;display:block}
+.mbox #review{background:transparent;padding:0;margin-top:8px}
+.mbox .rf{color:var(--fg);border-top-color:var(--line)}
+@media (max-width:700px){.mbody{grid-template-columns:minmax(0,1fr)}}
+#log:empty{display:none}
+.rz{background:#050608;color:#f2f3f7;border:1px solid #2a2d36;border-radius:20px;overflow:hidden;--warn:#ff9b73}
+.rz.over{border-color:var(--hot);box-shadow:0 0 0 3px rgba(255,92,57,.35)}
+.rz-h{display:flex;align-items:center;gap:12px;padding:18px 20px}
+.rz-h h2{margin:0;font:700 20px var(--font-head)}
+.rz-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 20px 22px}
+.rz-body h3{margin:6px 0 0;font:700 20px var(--font-head)}
+.rz-body p{margin:0;font-size:14px;color:#d6d8e0}
+.rz-btn{display:inline-flex;align-items:center;gap:8px;background:#f1f1f1;color:#111111;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;margin-top:4px}
+.rz-btn:hover{background:#ffffff}
+.rz-body .rz-note{font-size:15px;color:#b7bbc8}
+.rz-status{min-height:1.2em}
+.rz-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 20px;font-size:14px;color:#d6d8e0}
+.rz-badge{background:#0f2a18;color:#22c55e;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px}
+.rz-badge.off{background:#2a2d36;color:#b7bbc8}
+.rz summary{cursor:pointer;color:#d6d8e0;font-size:14px}
+.rz textarea{background:#14161c;color:#f2f3f7;border-color:#2a2d36;width:min(520px,100%);margin:8px 0}
+.rz #review{background:#14161c;color:#f2f3f7;width:min(640px,100%);text-align:left}
+.rz .rf{color:#f2f3f7;border-top-color:#2a2d36}
+.rz .btn{background:#f1f1f1;color:#111111}
+.rz .btn.ghost{background:transparent;color:#f2f3f7;border:1px solid #3a3e4a}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.sites{display:flex;flex-direction:column;gap:12px}
+.job.site{flex-direction:row;align-items:center;gap:14px}
+.badge{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#ffffff;font:700 24px var(--font-head);flex:none}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.job.site .btn{flex:none}
+@media (max-width:480px){.job.site{flex-wrap:wrap}.job.site .btn{width:100%}}
+.resume{background:linear-gradient(135deg,var(--c3),var(--c2));color:var(--on-card);border:0}
+.resume .hint{color:#3a4155}
+.resume textarea{background:#ffffffb0;color:var(--on-card);border-color:#ffffff}
+.resume input[type=file]{background:#ffffff80;color:var(--on-card);border:2px dashed #ffffff;border-radius:14px;padding:16px 12px;min-height:84px}
+.resume input[type=file]::file-selector-button{background:#171a26;color:#ffffff;border:0;border-radius:8px;padding:8px 14px;margin-right:12px;cursor:pointer;font:inherit;font-weight:600}
+.resume .btn{background:#171a26;color:#fff}
+.resume .btn.ghost{background:#ffffffb0;color:var(--on-card);border:0}
+.resume summary{cursor:pointer;font-weight:600}
+#review{background:#ffffffb8;border-radius:12px;padding:12px;margin-top:10px}
+.rf{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid #ffffff;color:var(--on-card)}
+.rf span{white-space:pre-wrap;overflow-wrap:anywhere}
+.ask{outline:2px solid var(--hot);box-shadow:0 0 0 4px rgba(255,92,57,.25)}
+.ask-msg{margin:0;padding:10px 14px;border-radius:12px;background:var(--hot);color:#171a26;font-weight:600}
+@media (max-width:600px){.rf{grid-template-columns:minmax(0,1fr)}}
+.chat{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.chat .head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#log{padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:60vh;min-height:240px}
+.msg{max-width:90%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line)}
+.msg.user{align-self:flex-end;background:var(--user)}
+.msg.bot{align-self:flex-start;background:var(--field)}
+.msg.err{color:var(--warn)}
+.msg a{color:var(--hot);font-weight:600}
+.who{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip:hover{border-color:var(--hot)}
+.chat form{display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.chat form textarea{flex:1 1 220px;min-height:44px;height:44px}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:0;font-weight:400}
+.row input{width:auto;min-height:0}
+@media (max-width:900px){.search{grid-template-columns:repeat(2,minmax(0,1fr))}.search .btn{grid-column:1/-1}}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}#log{max-height:none}.search{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<div class="shell">
+  <div class="stick">
+  <nav class="top" aria-label="Task">
+    <div class="brand"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 23 L13 17 L18 20 L26 10" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 9.5 L26.5 9.5 L26.5 15" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wm">Talen<b>t</b>rack<span class="aib">AI</span></span></div>
+    <div class="pills" id="modes" role="group" aria-label="Task"></div>
+  </nav>
+    <h1>Your career journey starts on this track 🚀</h1>
+  </div>
+
+  <header class="trk">
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,800&family=Quicksand:wght@500&family=Bebas+Neue&family=Kalam&display=swap');
+    .trk .how p{margin:0}
+    .trk .tix{padding:20px 24px;border-radius:18px;border-left:10px dashed #1b1838;background:linear-gradient(120deg,#ff7a59,#fbbf24);color:#221427}
+    .trk .tix .hk{font-family:Pacifico,cursive;font-size:clamp(24px,4vw,34px);margin-bottom:8px}
+    .trk .tix .hb{font-family:Quicksand,sans-serif;font-weight:700}
+    .trk .scan{padding:20px 24px;border-radius:6px;border:1px solid #34d399;background:#04130f;color:#a7f3d0;box-shadow:0 0 24px rgba(52,211,153,.25)}
+    .trk .scan .hk{font-family:Orbitron,sans-serif;font-size:clamp(20px,3vw,28px);color:#34d399;margin-bottom:10px}
+    .trk .scan .hb{font-family:'Space Mono',monospace;font-size:14px}
+    .trk .scan b{color:#fde047}
+    .trk ol[hidden]{display:none}
+    .trk .tag-l{color:#f2f3fa;padding:8px 0}
+    .trk .tag-l[hidden]{display:none}.trk .tag-l h2{margin:14px 0 10px;font-size:clamp(20px,3vw,25px)}
+    .trk .tag-l p{margin:0;line-height:1.6;font-size:17px}
+    .trk .tag-l .tn{display:flex;align-items:center;gap:10px;font-weight:600}
+    .trk .tag-l h2{width:fit-content;-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:6px}
+    .trk{display:block;margin-bottom:22px}
+    .trk h1{margin:0 0 18px;font-size:clamp(26px,4vw,40px);line-height:1.15}
+    .trk ol{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+    .trk ol::before{content:"";position:absolute;left:12.5%;right:12.5%;top:27px;border-top:3px dashed #5b5f86}
+    .trk li{text-align:center;position:relative}
+    .trk button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:0}
+    .trk i{font-style:normal;font-size:24px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#20233a;border:3px solid var(--c);transition:transform .2s,box-shadow .2s}
+    .trk button:hover i{transform:translateY(-5px) scale(1.08);box-shadow:0 0 22px var(--c)}
+    .trk .how{margin:0;max-width:75ch;line-height:1.7;color:#c3c7dd;font-size:16px}
+    .trk .how[hidden]{display:none}
+
+    /* Hero banners: Find Jobs and ATS Score */
+    .trk .bn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:8px 20px;padding:34px 34px 34px 40px;border-radius:28px;color:#fff;border:1px solid rgba(139,120,255,.35);overflow:hidden;position:relative;background:radial-gradient(90% 120% at 0% 100%,rgba(255,122,89,.22),transparent 55%),linear-gradient(135deg,#150f3a,#201757 55%,#2a1f78)}
+    .trk .bn-ats{background:radial-gradient(80% 110% at 100% 100%,rgba(124,108,248,.4),transparent 60%),linear-gradient(135deg,#150f3a,#1f1760 55%,#2b2093)}
+    .trk .bn[hidden]{display:none}
+    .trk .bn-pill{display:inline-flex;align-items:center;gap:12px;padding:6px 22px 6px 6px;border-radius:999px;font:600 20px var(--font-head);color:#fff;border:1px solid rgba(255,138,107,.45);background:rgba(255,138,107,.1)}
+    .trk .bn-ats .bn-pill{border-color:rgba(167,139,250,.5);background:rgba(139,120,255,.14)}
+    .trk .bn-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,138,107,.2)}
+    .trk .bn-ats .bn-ic{background:rgba(139,120,255,.25)}
+    .trk .bn h2{margin:20px 0 14px;font:700 clamp(30px,4.4vw,52px)/1.12 var(--font-head);color:#fff;letter-spacing:-.5px;text-wrap:balance}
+    .trk .bn-hl{position:relative;display:inline-block;background:linear-gradient(90deg,#ff9a6b,#ffc08a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:4px}
+    .trk .bn-hl::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9 Q150 -3 298 7' fill='none' stroke='%23ff9a6b' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+    .trk .bn-ats .bn-hl{background-image:linear-gradient(90deg,#b79cff,#8b7cff);}
+    .trk .bn-ats .bn-hl::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9 Q150 -3 298 7' fill='none' stroke='%238b7cff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+    .trk .bn p{margin:22px 0 26px;max-width:520px;font-size:18px;line-height:1.6;color:#e3e6ff}
+    .trk .bn .bn-cta{display:inline-flex;flex-direction:row;align-items:center;gap:12px;width:auto;padding:16px 28px;border-radius:999px;font:700 18px var(--font-head);color:#1b1438;background:linear-gradient(90deg,#ffb27a,#ff8f6b);box-shadow:0 10px 26px rgba(255,138,107,.35);transition:transform .2s,box-shadow .2s}
+    .trk .bn-ats .bn-cta{background:linear-gradient(90deg,#b79cff,#8b7cff);box-shadow:0 10px 26px rgba(139,120,255,.4)}
+    .trk .bn .bn-cta:hover,.trk .bn .bn-cta:focus-visible{transform:translateY(-3px);box-shadow:0 14px 32px rgba(255,138,107,.5)}
+    .trk .bn-ats .bn-cta:hover,.trk .bn-ats .bn-cta:focus-visible{box-shadow:0 14px 32px rgba(139,120,255,.55)}
+    .trk .bn-art-wrap{min-width:0}
+    .trk .bn-art{display:block;width:100%;height:auto;max-height:340px;font-family:var(--font-body)}
+    @media (max-width:860px){.trk .bn{grid-template-columns:minmax(0,1fr);padding:26px 22px}.trk .bn-art-wrap{max-width:460px;margin:8px auto 0;width:100%}.trk .bn p{font-size:16px}.trk .bn-pill{font-size:17px}}
+    </style>
+    <ol>
+      <li><button type="button" data-go="rdrop" style="--c:#ff7a59"><i>📄</i>Upload resume</button></li>
+      <li><button type="button" data-go="ats" style="--c:#fbbf24"><i>🎯</i>Check score</button></li>
+      <li><button type="button" data-go="search" style="--c:#34d399"><i>🔎</i>Find jobs</button></li>
+      <li><button type="button" data-go="coach" style="--c:#60a5fa"><i>💬</i>Practise interview</button></li>
+    </ol>
+    <div class="bn bn-jobs" id="tagjobs"><div class="bn-text"><span class="bn-pill"><span class="bn-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffb08f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM8 8V4h8v4M3 13h18"/></svg></span>Find Jobs</span><h2>Your Talent Deserves the Right <span class="bn-hl">Opportunity.</span></h2><p>AI-powered job discovery that connects your skills, qualifications, and ambitions with the right career opportunities.</p><button type="button" class="bn-cta" data-go="rdrop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Upload My Resume</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="bn-art-wrap"><svg class="bn-art" viewBox="0 0 480 340" aria-hidden="true">
+<defs>
+<linearGradient id="jOrb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="jCloud" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7cff"/><stop offset="1" stop-color="#4338ca"/></linearGradient>
+<linearGradient id="jCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f1ff"/><stop offset="1" stop-color="#dcd8f7"/></linearGradient>
+<clipPath id="jAv"><circle cx="118" cy="100" r="34"/></clipPath>
+<filter id="jSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#000" flood-opacity=".4"/></filter>
+<filter id="jSm" x="-20%" y="-30%" width="140%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".3"/></filter>
+</defs>
+<ellipse cx="225" cy="322" rx="175" ry="12" fill="#7c6cf8" opacity=".3"/>
+<ellipse cx="215" cy="205" rx="195" ry="68" transform="rotate(-18 215 205)" fill="none" stroke="url(#jOrb)" stroke-width="4" opacity=".85"/>
+<g transform="rotate(-6 165 175)" filter="url(#jSh)">
+<rect x="65" y="45" width="215" height="265" rx="20" fill="url(#jCard)"/>
+<circle cx="118" cy="100" r="34" fill="#e4e0fb" stroke="#fff" stroke-width="3"/>
+<g clip-path="url(#jAv)"><ellipse cx="118" cy="140" rx="30" ry="20" fill="#7c5cf0"/><circle cx="118" cy="98" r="24" fill="#2a2140"/><ellipse cx="118" cy="105" rx="17" ry="20" fill="#f6c9a8"/><path d="M99 99 Q118 68 137 99 Q118 86 99 99Z" fill="#2a2140"/><circle cx="111" cy="107" r="1.9" fill="#2a2140"/><circle cx="125" cy="107" r="1.9" fill="#2a2140"/><path d="M112 114 Q118 119 124 114" stroke="#c0504d" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+<text x="162" y="92" font-size="22" font-weight="800" fill="#23204a">RESUME</text>
+<rect x="162" y="104" width="95" height="8" rx="4" fill="#b9b4e8"/><rect x="162" y="120" width="72" height="8" rx="4" fill="#cfcbf0"/>
+<g fill="#6d5df6"><rect x="84" y="152" width="22" height="22" rx="6"/><rect x="84" y="182" width="22" height="22" rx="6"/><rect x="84" y="212" width="22" height="22" rx="6"/></g>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M89 163 l5 5 9-10"/><path d="M89 193 l5 5 9-10"/><path d="M89 223 l5 5 9-10"/></g>
+<g fill="#b9b4e8"><rect x="120" y="155" width="110" height="8" rx="4"/><rect x="120" y="185" width="120" height="8" rx="4"/><rect x="120" y="215" width="95" height="8" rx="4"/></g>
+<rect x="84" y="250" width="150" height="8" rx="4" fill="#cfcbf0"/><rect x="84" y="268" width="110" height="8" rx="4" fill="#cfcbf0"/>
+</g>
+<path d="M20 205 A195 68 0 0 0 410 205" transform="rotate(-18 215 205)" fill="none" stroke="url(#jOrb)" stroke-width="4" opacity=".9"/>
+<g filter="url(#jSh)"><rect x="214" y="262" width="112" height="32" rx="16" fill="url(#jCloud)"/><circle cx="246" cy="257" r="28" fill="url(#jCloud)"/><circle cx="284" cy="240" r="36" fill="url(#jCloud)"/><circle cx="314" cy="263" r="22" fill="url(#jCloud)"/></g>
+<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M284 278 V243"/><path d="M269 256 L284 241 L299 256"/><path d="M268 288 H300" stroke-width="5"/></g>
+<g stroke="#fbbf24" stroke-width="5" stroke-linecap="round"><path d="M352 12 L342 36"/><path d="M378 28 L360 46"/><path d="M386 58 L372 60"/></g>
+<path d="M32 282 Q34 300 52 302 Q34 304 32 322 Q30 304 12 302 Q30 300 32 282Z" fill="#7c6cf8"/>
+<g transform="translate(338 52) rotate(-6)" filter="url(#jSm)"><rect width="132" height="46" rx="12" fill="#fff"/><g transform="translate(10 8)"><rect width="30" height="30" rx="6" fill="#0a66c2"/><text x="15" y="23" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">in</text></g><text x="50" y="30" font-size="17" font-weight="700" fill="#1f2140">LinkedIn</text></g>
+<g transform="translate(352 112) rotate(-5)" filter="url(#jSm)"><rect width="132" height="46" rx="12" fill="#fff"/><g transform="translate(10 8)"><circle cx="15" cy="15" r="13" fill="none" stroke="#2557a7" stroke-width="3"/><text x="15" y="22" text-anchor="middle" font-size="19" font-weight="800" fill="#2557a7">i</text></g><text x="50" y="30" font-size="17" font-weight="700" fill="#1f2140">Indeed</text></g>
+<g transform="translate(332 172) rotate(-6)" filter="url(#jSm)"><rect width="132" height="46" rx="12" fill="#fff"/><g transform="translate(10 8)"><path d="M20 2 A14 14 0 1 0 20 28 A10.5 10.5 0 1 1 20 2Z" fill="#1d4ed8"/></g><text x="50" y="30" font-size="17" font-weight="700" fill="#1f2140">Naukri</text></g>
+<g transform="translate(350 230) rotate(-5)" filter="url(#jSm)"><rect width="132" height="46" rx="12" fill="#fff"/><g transform="translate(10 8)"><rect width="30" height="30" rx="6" fill="#7c3aed"/><text x="15" y="23" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">F</text></g><text x="50" y="30" font-size="17" font-weight="700" fill="#1f2140">Foundit</text></g>
+<g transform="translate(332 286) rotate(-4)" filter="url(#jSm)"><rect width="142" height="46" rx="12" fill="#fff"/><g transform="translate(10 8)"><rect width="30" height="30" rx="6" fill="#2563eb"/><text x="15" y="23" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">I</text></g><text x="50" y="30" font-size="14.5" font-weight="700" fill="#1f2140">Internshala</text></g>
+</svg></div></div>
+    <div class="bn bn-ats" id="tagats" hidden><div class="bn-text"><span class="bn-pill"><span class="bn-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b79cff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M11 20V9M17 20v-9M22 20V4" transform="scale(.9) translate(1 1)"/></svg></span>ATS Score</span><h2>Turn Your Resume Into Your <span class="bn-hl">Strongest Asset.</span></h2><p>Evaluate, optimize, and improve your resume with AI-driven insights to get closer to your dream job.</p><button type="button" class="bn-cta" data-go="ats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Check My ATS Score</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="bn-art-wrap"><svg class="bn-art" viewBox="0 0 480 340" aria-hidden="true">
+<defs>
+<linearGradient id="aArr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4338ca" stop-opacity=".5"/><stop offset="1" stop-color="#8b7cff"/></linearGradient>
+<linearGradient id="aCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ff"/><stop offset="1" stop-color="#ddd8f8"/></linearGradient>
+<linearGradient id="aDoc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7cff"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+<filter id="aSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#000" flood-opacity=".4"/></filter>
+</defs>
+<ellipse cx="260" cy="326" rx="200" ry="11" fill="#7c6cf8" opacity=".3"/>
+<rect x="18" y="225" width="22" height="60" rx="6" fill="#4f46e5" opacity=".55"/>
+<polygon points="58,218 82,184 106,218 93,218 93,276 71,276 71,218" fill="url(#aArr)"/>
+<polygon points="108,134 140,92 172,134 155,134 155,262 125,262 125,134" fill="url(#aArr)"/>
+<g transform="rotate(3 290 150)" filter="url(#aSh)">
+<rect x="125" y="40" width="335" height="218" rx="22" fill="url(#aCard)"/>
+<text x="148" y="78" font-size="22" font-weight="800" fill="#23204a">Your ATS Score</text>
+<rect x="140" y="92" width="305" height="150" rx="16" fill="#fff" opacity=".78"/>
+<circle cx="205" cy="165" r="48" fill="none" stroke="#d3f4e6" stroke-width="14"/>
+<circle cx="205" cy="165" r="48" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="277.5 301.6" transform="rotate(-90 205 165)"/>
+<text x="205" y="179" text-anchor="middle" font-size="40" font-weight="800" fill="#1f2140">92<tspan font-size="22">%</tspan></text>
+<rect x="160" y="205" width="92" height="28" rx="14" fill="#10b981"/>
+<text x="206" y="224" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">&#10003; Excellent</text>
+<circle cx="292" cy="122" r="10" fill="#10b981"/><path d="M287 122 l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="310" y="127" font-size="14" font-weight="600" fill="#2a2750">Good Keywords</text><line x1="282" y1="137" x2="432" y2="137" stroke="#e3e0f5"/><circle cx="292" cy="152" r="10" fill="#10b981"/><path d="M287 152 l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="310" y="157" font-size="14" font-weight="600" fill="#2a2750">Strong Skills</text><line x1="282" y1="167" x2="432" y2="167" stroke="#e3e0f5"/><circle cx="292" cy="182" r="10" fill="#10b981"/><path d="M287 182 l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="310" y="187" font-size="14" font-weight="600" fill="#2a2750">Proper Format</text><line x1="282" y1="197" x2="432" y2="197" stroke="#e3e0f5"/><circle cx="292" cy="212" r="10" fill="#c9cdea"/><circle cx="292" cy="212" r="3" fill="#fff"/><text x="310" y="217" font-size="14" font-weight="600" fill="#2a2750">Add More Details</text>
+</g>
+<g transform="rotate(-12 105 285)" filter="url(#aSh)"><rect x="60" y="238" width="90" height="92" rx="18" fill="url(#aDoc)"/><g fill="#fff"><rect x="78" y="260" width="54" height="8" rx="4"/><rect x="78" y="276" width="54" height="8" rx="4"/><rect x="78" y="292" width="36" height="8" rx="4"/></g><circle cx="140" cy="316" r="18" fill="#3b5bdb" stroke="#fff" stroke-width="3"/><path d="M132 316 l6 6 10-12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g filter="url(#aSh)"><rect x="248" y="262" width="218" height="62" rx="16" fill="#f0ecff"/><text x="266" y="303" font-size="28">&#128161;</text><text x="306" y="288" font-size="13.5" font-weight="700" fill="#23204a">Get actionable tips</text><text x="306" y="308" font-size="13.5" font-weight="700" fill="#23204a">to improve your resume!</text></g>
+<g stroke="#fbbf24" stroke-width="5" stroke-linecap="round"><path d="M360 22 L354 44"/><path d="M386 18 L398 38"/><path d="M426 44 L412 50"/></g>
+</svg></div></div>
+    <div hidden><span id="s1"></span><span id="s2"></span><i id="bar"></i></div>
+  </header>
+
+  
+  <section class="rz" id="rdrop" aria-label="Upload resume" style="display:none">
+    <div class="rz-body">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18H6.5a4.5 4.5 0 0 1-.5-8.97 6 6 0 0 1 11.6 1.47A4 4 0 0 1 17 18"/><path d="M12 20v-8M9 15l3-3 3 3"/></svg>
+      <h3>Upload your resume</h3>
+      <p>Drag and drop your PDF or DOCX file here.</p>
+      <button class="rz-btn" id="rchoose" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/></svg>Choose Resume</button>
+      <p class="rz-note">PDF / DOCX &middot; Maximum file size 5 MB</p>
+      <p class="rz-status" id="rstatus" aria-live="polite"></p>
+      
+    </div>
+    <div class="rz-f"><span>Resume parsing</span><span class="rz-badge off" id="rbadge">Connecting...</span></div>
+  </section>
+  <input id="rfile" class="vh" type="file" accept=".pdf,.docx,.txt,.md,image/*" aria-label="Resume file" tabindex="-1">
+  <p class="ask-msg" id="askmsg" hidden></p>
+
+  <section class="card search" id="search" aria-label="Search">
+    <div>
+      <label for="role">Job title</label>
+      <input id="role" placeholder="e.g. Operations associate, Data analyst">
+    </div>
+    <div>
+      <label for="loc">Preferred location</label>
+      <input id="loc" placeholder="e.g. Hyderabad">
+    </div>
+    <div>
+      <label for="exp">Experience level</label>
+      <select id="exp">
+        <option value="">Select experience</option>
+        <option>Fresher (0 years)</option>
+        <option>Less than 1 year</option>
+        <option>1 to 3 years</option>
+        <option>3 to 5 years</option>
+        <option>5+ years</option>
+      </select>
+    </div>
+    <div>
+      <label for="gen">Gender (optional)</label>
+      <select id="gen">
+        <option value="">Prefer not to say</option>
+        <option>Female</option>
+        <option>Male</option>
+        <option>Non-binary</option>
+      </select>
+    </div>
+    <div>
+      <label for="wm">Job type</label>
+      <select id="wm">
+        <option value="">Select job type</option>
+        <option>Remote</option>
+        <option>Hybrid</option>
+        <option>On-site</option>
+        <option>Full-time</option>
+        <option>Part-time</option>
+        <option>Internship</option>
+      </select>
+    </div>
+    <div>
+      <label for="ctc">Expected CTC</label>
+      <input id="ctc" placeholder="e.g. 6 LPA">
+    </div>
+    <button class="btn" id="go" type="button">Search</button>
+  </section>
+
+  <div class="cols">
+    <div hidden aria-hidden="true">
+      <textarea id="bg"></textarea>
+      <textarea id="edu"></textarea>
+      <textarea id="proj"></textarea>
+      <textarea id="cert"></textarea>
+    </div>
+
+    <main class="main">
+      <section class="card ats" id="vats" hidden>
+        <div class="ats-h">
+          <h2 style="margin:0">ATS score</h2>
+          <button class="btn small" id="atsgo" type="button">Check ATS score</button>
+        </div>
+        <p class="hint" id="atsnote" aria-live="polite" style="margin:6px 0 0">Upload your resume above, check the details, then press Enter or select Apply resume details to get your score.</p>
+        <div class="ats-main" id="atsres" hidden>
+          <div class="gauge" id="gauge"><span id="gnum">0</span><small>out of 100</small></div>
+          <div class="ats-txt"><h3 id="atsverdict"></h3><p id="atssum"></p></div>
+        </div>
+        <div class="ats-cols" id="atslists" hidden>
+          <div><h4>What works</h4><ul id="atsgood"></ul></div>
+          <div><h4>Fix these</h4><ul id="atsfix"></ul></div>
+          <div><h4>Missing keywords</h4><div class="tags" id="atskw"></div></div>
+        </div>
+      </section>
+      <div id="vjobs">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div class="tagline">
+            <h2 style="margin:0">One Search. Endless Possibilities. &#128640;</h2>
+            <p class="tl-sub">Your skills open doors. Let AI help you find the right one.</p>
+            <p class="tl-by">Powered by TalentTrack AI</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="hint" id="rfstamp" aria-live="polite"></span>
+            <button class="btn ghost small" id="refresh" type="button" aria-label="Refresh job site links">&#8635; Refresh</button>
+          </div>
+        </div>
+        <div style="height:10px"></div>
+        <div class="sites" id="sites"></div>
+      </div>
+
+      <section class="card chat" id="chat" aria-label="Chat">
+        <div class="head">
+          <h2 style="margin:0;display:flex;align-items:center;gap:8px"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff5c39"/><path d="M16 5a8 8 0 0 0-4.5 14.6V22h9v-2.4A8 8 0 0 0 16 5zM12.5 24h7v2h-7z" fill="#fff"/><path d="M16 9l1.3 2.9 2.9 1.3-2.9 1.3L16 17.4l-1.3-2.9-2.9-1.3 2.9-1.3z" fill="#ff5c39"/></svg>IDEAL</h2>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            
+            <button class="btn ghost small" id="clear" type="button">New chat</button>
+          </div>
+        </div>
+        <div id="log" role="log" aria-live="polite"></div>
+        <div class="chips" id="chips"></div>
+        <form id="form">
+          <textarea id="msg" placeholder="Ask anything about your job" aria-label="Message"></textarea>
+          <button class="btn" id="send" type="submit">Send</button>
+          <button class="btn ghost" id="stop" type="button" hidden>Stop</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="rmodal" hidden role="dialog" aria-modal="true" aria-labelledby="rmtitle">
+  <div class="mbox">
+    <div class="mhead">
+      <h3 id="rmtitle">Your resume</h3>
+      <button class="mx" id="rmclose" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="mbody">
+      <div class="mpane">
+        <h4>Your resume</h4>
+        <div class="prev" id="rmprev"></div>
+      </div>
+      <div class="mpane">
+        <h4 id="rmstat">Reading your resume...</h4>
+        <div id="review" hidden>
+          <div id="rfields"></div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" id="rok" type="button">Apply resume details</button>
+            <button class="btn ghost" id="rno" type="button">Discard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<script>
+(function(){
+  var MODES = {
+    find:{label:'Find jobs', brief:'Suggest job titles, skills to highlight and where to look, explaining each.', chips:['Which job titles fit my background?','What should I learn in the next 30 days?','How can I improve my resume?','What interview questions should I prepare?','Write a short cover letter for me','Give me a mock interview','Which skills am I missing?','How much salary can I expect?','Where can I find fresher openings?','Suggest projects to add to my resume']}
+  };
+  var IDS = ['role','bg','loc','exp','edu','proj','cert','wm','ctc','gen'];
+  var hl = 'jobs', view = 'jobs', mode = 'find', turns = [], ctl = null, sample = null, samplePromise = null, canSearch = false;
+  var $ = function(id){return document.getElementById(id)};
+  var log = $('log'), msg = $('msg'), sendBtn = $('send'), stopBtn = $('stop');
+
+  function store(k,v){try{if(v===undefined)return localStorage.getItem('jh_'+k);localStorage.setItem('jh_'+k,v)}catch(e){return null}}
+  function q(s){return encodeURIComponent(s)}
+  function slug(s){return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+  function g(id){return $(id).value.trim()||'not given'}
+
+  var EXPN=['Fresher (0 years)','Less than 1 year','1 to 3 years','3 to 5 years','5+ years'];
+  var NK_LOC={hyderabad:'hyderabad-secunderabad',secunderabad:'hyderabad-secunderabad',bangalore:'bengaluru',bengaluru:'bengaluru',delhi:'delhi-ncr',gurgaon:'gurgaon-gurugram',gurugram:'gurgaon-gurugram'};
+  function ctcBucket(){
+    var t=$('ctc').value;
+    if(!t||/k\b|month|pm\b|per m/i.test(t))return null;
+    var m=t.match(/\d+(\.\d+)?/); if(!m)return null;
+    var n=parseFloat(m[0]);
+    var b=[[0,3],[3,6],[6,10],[10,15],[15,25],[25,50],[50,75],[75,100]];
+    for(var i=0;i<b.length;i++){if(n>=b[i][0]&&n<b[i][1])return b[i][0]+'to'+b[i][1]}
+    return null;
+  }
+  function siteLinks(title){
+    var r=(title!==undefined?title:$('role').value).trim(), lraw=$('loc').value.trim(), wm=$('wm').value, kw=r||'jobs';
+    var remote=/remote|work from home|wfh|anywhere/i.test(lraw)||wm==='Remote';
+    var city=remote?'':lraw.split(',')[0].trim(), cs=slug(city);
+    var ei=EXPN.indexOf($('exp').value), y=ei<0?null:[0,0,1,3,5][ei];
+    var ctc=ctcBucket(), intern=wm==='Internship';
+    var out=[];
+    // LinkedIn
+    var li='https://www.linkedin.com/jobs/search/?keywords='+q(kw), la=[];
+    if(remote){li+='&f_WT=2';la.push('Remote')}
+    else{
+      if(city){li+='&location='+q(city);la.push(city)}
+      if(wm==='Hybrid'){li+='&f_WT=3';la.push('Hybrid')}
+      else if(wm==='On-site'){li+='&f_WT=1';la.push('On-site')}
+    }
+    if(wm==='Full-time'){li+='&f_JT=F';la.push('Full-time')}
+    else if(wm==='Part-time'){li+='&f_JT=P';la.push('Part-time')}
+    else if(intern){li+='&f_JT=I';la.push('Internship')}
+    if(ei>=0){li+='&f_E='+q(['1,2','1,2','2,3','3,4','4,5'][ei]);la.push($('exp').value)}
+    out.push({name:'LinkedIn',url:li,applied:la});
+    // Indeed
+    var id='https://in.indeed.com/jobs?q='+q(kw+(intern?' internship':''))+'&l='+q(remote?'Remote':city), ia=[];
+    if(remote)ia.push('Remote'); else if(city)ia.push(city);
+    if(intern)ia.push('Internship');
+    out.push({name:'Indeed',url:id,applied:ia});
+    // Naukri
+    var nl=NK_LOC[cs]||cs, na=[], nk;
+    if(r){
+      nk='https://www.naukri.com/'+slug(r)+'-jobs'+(nl?'-in-'+nl:'')+'?k='+q(remote?r+' work from home':r)+(nl?'&l='+q(city):'');
+    }else{
+      nk='https://www.naukri.com/jobs-in-'+(nl||'india')+'?k='+q(remote?'work from home':'');
+    }
+    if(remote)na.push('Remote'); else if(city)na.push(city);
+    if(y!==null){nk+='&experience='+y;na.push($('exp').value)}
+    if(ctc){nk+='&ctcFilter='+ctc;na.push(ctc.replace('to','-')+' LPA')}
+    out.push({name:'Naukri',url:nk,applied:na});
+    // Foundit
+    var fd='https://www.foundit.in/srp/results?query='+q(remote?kw+' work from home':kw)+(city?'&locations='+q(city):''), fa=[];
+    if(remote)fa.push('Remote'); else if(city)fa.push(city);
+    out.push({name:'Foundit',url:fd,applied:fa});
+    // Internshala: keyword search works for any role; category slugs only exist for fixed categories
+    var words=r.split(/\s+/).filter(Boolean).slice(0,4).join(' '), ks=slug(words), sa=[];
+    var ip=intern?'internships':'jobs';
+    var iu='https://internshala.com/'+ip+'/'+(ks?'keywords-'+ks+'/':'');
+    out.push({name:'Internshala',url:iu,applied:sa});
+    return out;
+  }
+  function siteLinksOld(title){
+    var r=(title!==undefined?title:$('role').value).trim(), l=$('loc').value.trim(), kw=r||'jobs';
+    return [
+      {name:'LinkedIn Jobs', url:'https://www.linkedin.com/jobs/search/?keywords='+q(kw)+(l?'&location='+q(l):'')},
+      {name:'Indeed', url:'https://in.indeed.com/jobs?q='+q(kw)+(l?'&l='+q(l):'')},
+      {name:'Naukri', url:r?'https://www.naukri.com/'+slug(r)+'-jobs'+(l?'-in-'+slug(l):''):'https://www.naukri.com/'},
+      {name:'Foundit', url:'https://www.foundit.in/srp/results?query='+q(kw)+(l?'&locations='+q(l):'')},
+      {name:'Internshala', url:r?'https://internshala.com/internships/keywords-'+slug(r):'https://internshala.com/internships/'}
+    ];
+  }
+  function renderSites(){
+    var box=$('sites'); box.textContent='';
+    var COL={LinkedIn:['in','#2563eb'],Indeed:['I','#0d9488'],Naukri:['N','#f97316'],Foundit:['F','#7c3aed'],Internshala:['I','#0891b2']};
+    var DESC={
+      LinkedIn:'Discover professional opportunities matching your career interests.',
+      Indeed:'Find exciting job openings from companies looking for talent like yours.',
+      Naukri:'Connect your qualifications with opportunities across different industries.',
+      Foundit:'Take your next career step with job searches tailored to your preferences.',
+      Internshala:'Explore internships and fresher jobs made for students and early careers.'
+    };
+    siteLinks().forEach(function(s){
+      var c=document.createElement('a'); c.className='job site'; c.href=s.url; c.target='_blank'; c.rel='noopener';
+      c.setAttribute('aria-label','Explore '+s.name+' job openings');
+      var cc=COL[s.name]||['?','#171a26'];
+      var head=document.createElement('div'); head.className='shead';
+      var bd=document.createElement('div'); bd.className='badge'; bd.textContent=cc[0]; bd.style.background=cc[1];
+      var h=document.createElement('h3'); h.textContent=s.name;
+      var explore=document.createElement('span'); explore.className='explore'; explore.textContent='Explore'; explore.setAttribute('aria-hidden','true');
+      head.appendChild(bd); head.appendChild(h); head.appendChild(explore);
+      var p=document.createElement('p'); p.textContent=DESC[s.name]||'';
+      c.appendChild(head); c.appendChild(p); box.appendChild(c);
+    });
+  }
+  function renderSitesOld(){
+    var box=$('sites'); box.textContent='';
+    var r=$('role').value.trim(), l=$('loc').value.trim();
+    siteLinks().forEach(function(s){
+      var c=document.createElement('div'); c.className='job';
+      var h=document.createElement('h3'); h.textContent=s.name;
+      var p=document.createElement('p'); p.textContent=(r?'Search "'+r+'"':'Browse all jobs')+(l?' in '+l:'');
+      var acts=document.createElement('div'); acts.className='acts';
+      var a=document.createElement('a'); a.className='btn small'; a.href=s.url; a.target='_blank'; a.rel='noopener'; a.textContent='Open';
+      var tg=document.createElement('div'); tg.className='tags'; (s.applied||[]).forEach(function(t){var x=document.createElement('span');x.className='tag';x.textContent=t;tg.appendChild(x)});
+      acts.appendChild(a); c.appendChild(h); c.appendChild(p); c.appendChild(tg); c.appendChild(acts); box.appendChild(c);
+    });
+  }
+  function updateAll(){
+    var n=IDS.filter(function(id){return $(id).value.trim()}).length;
+    var pct=Math.round(n/IDS.length*100);
+    $('s1').textContent='Profile '+pct+'% complete';
+    $('s2').textContent='Task: '+(view==='ats'?'ATS score':MODES[mode].label);
+    $('bar').style.width=pct+'%';
+    renderSites();
+  }
+  IDS.forEach(function(id){
+    try{localStorage.removeItem('jh_'+id)}catch(e){}
+    $(id).setAttribute('autocomplete','off'); $(id).value='';
+    ['input','change'].forEach(function(ev){$(id).addEventListener(ev,function(){$(id).classList.remove('ask');updateAll()})});
+  });
+  function resetFields(){IDS.forEach(function(id){$(id).value=''});updateAll()}
+  window.addEventListener('load',resetFields);
+  window.addEventListener('pageshow',function(e){if(e.persisted)resetFields()});
+
+  function renderModes(){
+    var box=$('modes'); box.textContent='';
+    [['jobs','Find jobs'],['ats','ATS score']].forEach(function(t){
+      var b=document.createElement('button'); b.type='button'; b.className='pill';
+      b.textContent=t[1]; b.setAttribute('aria-pressed',String(t[0]===view&&hl!=='ats'));
+      b.onclick=function(){view=t[0];renderModes();showView();updateAll();if(view==='ats')$('rdrop').scrollIntoView({behavior:'smooth',block:'start'})};
+      box.appendChild(b);
+    });
+  }
+  function showView(){$('vjobs').hidden=view!=='jobs';$('vats').hidden=view!=='ats';$('search').hidden=view==='ats';$('chat').hidden=view!=='ats';if(view==='ats')$('askmsg').hidden=true}
+  function renderModesOld(){
+    var box=$('modes'); box.textContent='';
+    Object.keys(MODES).forEach(function(k){
+      var b=document.createElement('button'); b.type='button'; b.className='pill';
+      b.textContent=MODES[k].label; b.setAttribute('aria-pressed',String(k===mode));
+      b.onclick=function(){mode=k;renderModes();renderChips();updateAll()};
+      box.appendChild(b);
+    });
+  }
+  function renderChips(){
+    var box=$('chips'); box.textContent='';
+    MODES[mode].chips.forEach(function(t){
+      var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t;
+      b.onclick=function(){if(!sendBtn.disabled)send(t)};
+      box.appendChild(b);
+    });
+  }
+  function bubble(kind,text){
+    var d=document.createElement('div'); d.className='msg '+kind;
+    var w=document.createElement('div'); w.className='who'; w.textContent=kind==='user'?'You':'Coach';
+    var t=document.createElement('div'); t.textContent=text;
+    d.appendChild(w); d.appendChild(t); log.appendChild(d); log.scrollTop=log.scrollHeight;
+    return t;
+  }
+  function intro(){
+    log.textContent='';
+  }
+  function setRich(el,text){
+    el.textContent='';
+    var re=/https?:\/\/[^\s<>"')\]]+/g,last=0,m;
+    while((m=re.exec(text))){
+      var url=m[0].replace(/[.,;:!?]+$/,'');
+      el.appendChild(document.createTextNode(text.slice(last,m.index)));
+      var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=url;
+      el.appendChild(a);
+      last=m.index+url.length;re.lastIndex=last;
+    }
+    el.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function profileText(){
+    return 'Target role: '+g('role')+'\nExperience: '+g('exp')+'\nEducation: '+g('edu')+'\nSkills and background: '+g('bg')+'\nProjects: '+g('proj')+'\nCertificates: '+g('cert')+'\nJob timing and type: '+g('wm')+'\nLocation: '+g('loc')+'\nExpected CTC: '+g('ctc')+'\nGender (optional, use only for pronouns or when relevant): '+g('gen');
+  }
+  function rules(){
+    return 'You are a practical job search coach for an early-career candidate. Be specific, concise and honest. Never invent experience the person did not state. Plain text only, no markdown symbols. Do not include any links, URLs or web addresses. Just explain clearly.\n\n'
+      +'Candidate profile:\n'+profileText()
+      +(resumeText?'\n\nResume text (excerpt):\n'+resumeText.slice(0,3000):'')
+      +'\n\nCurrent task: '+MODES[mode].brief;
+  }
+  var ERR={
+    not_granted:'Claude access was declined for this page, so the helper cannot answer.',
+    sampling_disabled:'Claude is not available for this account.',
+    rate_limited:'Too many requests or your usage limit was reached. Wait a bit, then try again.',
+    session_expired:'Your session expired. Sign in again and retry.',
+    refused:'That request was declined. Try rewording it.',
+    empty_completion:'No answer came back. Try asking in a different way.',
+    prompt_too_large:'The chat got too long. Start a new chat.'
+  };
+  async function ready(){
+    if(!sample&&samplePromise){try{await samplePromise}catch(e){}}
+    return !!sample;
+  }
+  async function send(text){
+    if(!text.trim())return;
+    sendBtn.disabled=true;
+    var ok=await ready();
+    sendBtn.disabled=!ok;
+    if(!ok){bubble('bot','Claude is not connected to this page yet. Wait a few seconds and send again, or reload the page.').parentNode.classList.add('err');return}
+    turns.push({role:'user',content:text.trim()});
+    bubble('user',text.trim()); msg.value='';
+    var out=bubble('bot','Thinking...');
+    sendBtn.disabled=true; stopBtn.hidden=false; ctl=new AbortController();
+    var convo=[{role:'user',content:rules()}].concat(turns.slice(-19));
+    var opts={cache:false,signal:ctl.signal,onText:function(u){setRich(out,u.text);log.scrollTop=log.scrollHeight}};
+    try{
+      var r=await sample(convo,opts);
+      setRich(out,r.text); turns.push({role:'assistant',content:r.text});
+      if(r.sources&&r.sources.length){
+        var s=document.createElement('div'); s.className='hint'; s.style.marginTop='8px'; s.textContent='Sources: ';
+        r.sources.slice(0,5).forEach(function(x){
+          if(!/^https?:\/\//.test(x.url))return;
+          var a=document.createElement('a'); a.href=x.url; a.target='_blank'; a.rel='noopener'; a.textContent=x.title||x.url; a.style.marginRight='10px';
+          s.appendChild(a);
+        });
+        out.appendChild(s);
+      }
+      if(r.truncated)out.appendChild(document.createTextNode('\n\n(Cut short. Ask for the rest.)'));
+    }catch(e){
+      if(e&&e.text){setRich(out,e.text);turns.push({role:'assistant',content:e.text})}
+      else{out.parentNode.classList.add('err');out.textContent=(e&&e.code==='cancelled')?'Stopped.':(ERR[e&&e.code]||'Something went wrong. Send the message again.');turns.pop()}
+    }finally{
+      sendBtn.disabled=false; stopBtn.hidden=true; ctl=null;
+    }
+  }
+
+  async function runMatches(){
+    var st=$('mstatus'), box=$('matches');
+    st.textContent='Finding roles that fit your profile...'; box.textContent='';
+    if(!(await ready())){st.textContent='Claude is not connected to this page yet. Reload the page and try again.';return}
+    var prompt='Reply with only a JSON array of exactly 6 objects, no other text. Each object: {"title": string, "level": string, "type": string, "why": string, "skills": [string, string, string]}. '
+      +'Suggest six different real job titles that suit this candidate. Use common job titles only, no company names. "why" is one sentence of at most 18 words that refers to the candidate\'s own details. "type" is Remote, Hybrid, On-site, Full-time, Part-time or Internship, chosen to fit their stated preference. Never invent experience.\n\nCandidate profile:\n'+profileText();
+    try{
+      var arr=await sample.json(prompt);
+      if(!Array.isArray(arr)||!arr.length)throw {code:'invalid_json'};
+      st.textContent='Roles picked from your profile. Open a search or ask the coach about any of them.';
+      arr.slice(0,6).forEach(function(j){
+        var title=String((j&&j.title)||'Role');
+        var c=document.createElement('div'); c.className='job';
+        var tg=document.createElement('div'); tg.className='tags';
+        [j&&j.level,j&&j.type].forEach(function(t){if(t){var s=document.createElement('span');s.className='tag';s.textContent=String(t);tg.appendChild(s)}});
+        var h=document.createElement('h3'); h.textContent=title;
+        var p=document.createElement('p'); p.textContent=String((j&&j.why)||'');
+        var sk=document.createElement('div'); sk.className='tags';
+        ((j&&Array.isArray(j.skills))?j.skills:[]).slice(0,3).forEach(function(t){var s=document.createElement('span');s.className='tag';s.textContent=String(t);sk.appendChild(s)});
+        var acts=document.createElement('div'); acts.className='acts';
+        var a=document.createElement('a'); a.className='btn small'; a.target='_blank'; a.rel='noopener'; a.textContent='Search jobs';
+        a.href=siteLinks(title)[0].url;
+        var b=document.createElement('button'); b.type='button'; b.className='btn ghost small'; b.textContent='Ask coach';
+        b.onclick=function(){
+          msg.value='How do I get a '+title+' role? What should I add to my resume?';
+          $('chat').scrollIntoView({behavior:'smooth',block:'start'}); msg.focus();
+        };
+        acts.appendChild(a); acts.appendChild(b);
+        c.appendChild(tg); c.appendChild(h); c.appendChild(p); c.appendChild(sk); c.appendChild(acts);
+        box.appendChild(c);
+      });
+    }catch(e){
+      st.textContent=(e&&ERR[e.code])||'Could not load matches. Press Search to try again.';
+    }
+  }
+
+  $('go').onclick=function(){if(needManual())return;view='jobs';renderModes();showView();updateAll();$('sites').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('role').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('go').click()}});
+  
+  $('form').addEventListener('submit',function(e){e.preventDefault();send(msg.value)});
+  stopBtn.onclick=function(){if(ctl)ctl.abort()};
+  msg.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!sendBtn.disabled)send(msg.value)}});
+  $('clear').onclick=function(){if(ctl)ctl.abort();turns=[];intro()};
+
+  var resumeText='', extracted=null, canImages=false;
+  var FIELD_LABELS={role:'Job title',exp:'Experience',bg:'Skills and background',edu:'Education',proj:'Projects',cert:'Certificates',gen:'Gender'};
+  var EXP_OPTS=['Fresher (0 years)','Less than 1 year','1 to 3 years','3 to 5 years','5+ years'];
+  var GENDER_OPTS=['Female','Male','Non-binary'];
+  var RERR={
+    nolib:'This file type needs a helper that did not load. Upload a TXT file instead.',
+    olddoc:'Old .doc files are not supported. Save the resume as DOCX or PDF and upload it again.',
+    noimg:'Photos of resumes are not available here. Upload a PDF, DOCX or TXT.',
+    empty:'I could not read any text from that file. If it is a scan, upload a clear photo.',
+    empty2:'I could not find resume details in that file. Try another file.',
+    noclaude:'Claude is not connected to this page yet. Reload the page and try again.',
+    invalid_json:'I could not understand the answer. Press the file button and try again.'
+  };
+  async function pdfText(buf){
+    if(typeof pdfjsLib==='undefined')throw {code:'nolib'};
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    var pdf=await pdfjsLib.getDocument({data:buf,verbosity:0,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'}).promise, out=[];
+    for(var i=1;i<=Math.min(pdf.numPages,6);i++){
+      var pg=await pdf.getPage(i); var tc=await pg.getTextContent();
+      out.push(tc.items.map(function(x){return x.str}).join(' '));
+    }
+    return out.join('\n').replace(/â[\u0080-\u00bf€¢]*/g,'-');
+  }
+  function rstat(t,bad){
+    ['rstatus','rmstat'].forEach(function(id){var s=$(id);s.textContent=t;s.style.color=bad?'var(--warn)':''});
+  }
+  var prevUrl=null;
+  function openModal(){$('rmodal').hidden=false;document.body.style.overflow='hidden'}
+  function closeModal(){
+    $('rmodal').hidden=true;document.body.style.overflow='';
+    if(prevUrl){URL.revokeObjectURL(prevUrl);prevUrl=null}
+  }
+  function showPreview(file,text,img){
+    var p=$('rmprev'); p.textContent='';
+    if(prevUrl){URL.revokeObjectURL(prevUrl);prevUrl=null}
+    if(img){
+      prevUrl=URL.createObjectURL(img);
+      var im=document.createElement('img'); im.src=prevUrl; im.alt='Your resume'; p.appendChild(im);
+    }else{
+      var pre=document.createElement('pre'); pre.textContent=text.slice(0,8000); p.appendChild(pre);
+    }
+  }
+  $('rmclose').onclick=closeModal;
+  $('rmodal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('rmodal').hidden)closeModal()});
+  function needManual(){
+    var ids=['wm','loc','ctc'];
+    var miss=ids.filter(function(id){return !$(id).value.trim()});
+    var m=$('askmsg');
+    ids.forEach(function(id){$(id).classList.toggle('ask',miss.indexOf(id)>-1)});
+    if(!miss.length){m.hidden=true;return false}
+    m.textContent='Please fill in your job type, preferred location and expected CTC (for example 6 LPA) to continue.';
+    m.hidden=false;
+    $(miss[0]).scrollIntoView({block:'center'}); $(miss[0]).focus();
+    return true;
+  }
+  function showReview(){
+    var box=$('rfields'); box.textContent='';
+    Object.keys(FIELD_LABELS).forEach(function(k){
+      if(!extracted[k])return;
+      var d=document.createElement('div'); d.className='rf';
+      var l=document.createElement('b'); l.textContent=FIELD_LABELS[k];
+      var v=document.createElement('span'); v.textContent=extracted[k];
+      d.appendChild(l); d.appendChild(v); box.appendChild(d);
+    });
+    $('review').hidden=false;
+    if(view==='ats'){rstat('Check these details, then select Apply resume details to get your ATS score.');if(!$('rmodal').hidden)$('rok').focus()}
+    else rstat('Check these details, then select Apply resume details to add them to your profile.');
+  }
+  async function handleResume(file,pasted){
+    $('review').hidden=true; extracted=null; $('rfields').textContent=''; $('rmprev').textContent='';
+    $('rmtitle').textContent=file?file.name:'Pasted resume'; rstat('Reading your resume...'); openModal();
+    try{
+      var text='', img=null;
+      if(pasted!==undefined){text=pasted}
+      else{
+        var n=file.name.toLowerCase();
+        rstat('Reading '+file.name+'...');
+        if(file.type.indexOf('image/')===0){img=file}
+        else if(n.slice(-4)==='.pdf'){text=await pdfText(await file.arrayBuffer())}
+        else if(n.slice(-5)==='.docx'){
+          if(typeof mammoth==='undefined')throw {code:'nolib'};
+          text=(await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value;
+        }
+        else if(n.slice(-4)==='.doc'){throw {code:'olddoc'}}
+        else{text=await file.text()}
+      }
+      showPreview(file,text,img);
+      if(img&&!canImages&&sample===null&&samplePromise){await ready()}
+      if(img&&!canImages)throw {code:'noimg'};
+      if(!img&&text.trim().length<40)throw {code:'empty'};
+      if(!(await ready()))throw {code:'noclaude'};
+      rstat('Reading your resume details...');
+      var prompt='Read this resume and reply with only one JSON object with these keys. role: the job title this person is best suited for or targeting, at most 6 words. exp: exactly one of '+EXP_OPTS.join(' | ')+' or an empty string if unclear. bg: skills, tools, strengths, volunteering and internships in 2 to 4 short lines. edu: degree, college, year and score. proj: one line per project. cert: certificates and courses, one per line. gen: exactly one of '+GENDER_OPTS.join(' | ')+' only if the resume explicitly states this gender, otherwise an empty string. Never infer gender from a name, pronouns, photos or other details. Use only facts that are in the resume and an empty string for anything missing. Plain text values, no markdown, no extra keys.'+(img?' The resume is the attached image.':'\n\nResume:\n'+text.slice(0,12000));
+      var o=img?await sample.json(prompt,{images:img}):await sample.json(prompt);
+      if(!o||typeof o!=='object'||Array.isArray(o))throw {code:'invalid_json'};
+      var ex={}, any=false;
+      Object.keys(FIELD_LABELS).forEach(function(k){
+        var v=String(o[k]==null?'':o[k]).trim();
+        if(k==='exp'&&EXP_OPTS.indexOf(v)<0)v='';
+        if(k==='gen'){
+          var gender=GENDER_OPTS.filter(function(option){return option.toLowerCase()===v.toLowerCase()})[0];
+          v=gender||'';
+        }
+        ex[k]=v; if(v)any=true;
+      });
+      if(!any)throw {code:'empty2'};
+      extracted=ex; resumeText=text;
+      showReview();
+    }catch(e){
+      rstat((e&&(RERR[e.code]||ERR[e.code]))||'Could not read that file. Try another format.',true);
+    }
+  }
+  function pick(f){
+    if(f.size>5*1024*1024){rstat('That file is larger than 5 MB. Choose a smaller file.',true);return}
+    handleResume(f);
+  }
+  $('rchoose').onclick=function(){$('rfile').click()};
+  $('rfile').addEventListener('change',function(){var f=this.files&&this.files[0];if(f)pick(f);this.value=''});
+  var dz=$('rdrop');
+  ['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('over')})});
+  dz.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)pick(f)});
+  
+  $('rno').onclick=function(){extracted=null;$('review').hidden=true;closeModal(); rstat('Discarded. Upload another resume if you like.')};
+  $('rok').onclick=function(){
+    if(!extracted)return;
+    Object.keys(FIELD_LABELS).forEach(function(k){
+      if(!extracted[k])return;
+      $(k).value=extracted[k]; store(k,$(k).value);
+    });
+    extracted=null; $('review').hidden=true;
+    closeModal(); rstat('Done. Your profile is filled from your resume.');
+    updateAll();
+    if(view==='ats'){$('atsgo').focus({preventScroll:true});$('vats').scrollIntoView({behavior:'smooth',block:'start'});runAts()}
+    else needManual();
+  };
+
+  $('refresh').onclick=function(){
+    updateAll();
+    var d=new Date();
+    $('rfstamp').textContent='Updated '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  };
+
+  function listTo(id,arr){
+    var ul=$(id); ul.textContent='';
+    (Array.isArray(arr)?arr:[]).slice(0,6).forEach(function(t){var li=document.createElement('li');li.textContent=String(t);ul.appendChild(li)});
+  }
+  async function runAts(){
+    var note=$('atsnote'), btn=$('atsgo');
+    if(!resumeText&&!$('bg').value.trim()&&!$('edu').value.trim()){note.textContent='Upload your resume first so I can score it.';return}
+    if(!(await ready())){note.textContent=RERR.noclaude;return}
+    note.textContent='Checking your resume like an applicant tracking system...';
+    $('atsres').hidden=true; $('atslists').hidden=true; btn.disabled=true;
+    var prompt='You are an applicant tracking system (ATS) reviewer. Score this resume for the target job title from 0 to 100 and reply with only one JSON object with these keys. score: an integer. verdict: at most 6 words. summary: one or two sentences. good: array of up to 4 short strings on what works. fix: array of up to 5 short strings, each a specific change to make. keywords: array of up to 8 important keywords or skills for the target job title that are missing from the resume. Judge keyword match, clear section headings, simple formatting, measurable results, contact details and length. Use only what is in the resume and never invent facts. If no target job title is given, judge it for the role the resume seems aimed at.\n\nTarget job title: not given\n\n'+(resumeText?'Resume text:\n'+resumeText.slice(0,12000):'Resume details:\n'+profileText());
+    try{
+      var o=await sample.json(prompt);
+      var sc=Math.max(0,Math.min(100,Math.round(Number(o&&o.score))));
+      if(!o||typeof o!=='object'||isNaN(sc))throw {code:'invalid_json'};
+      var gg=$('gauge'); gg.style.setProperty('--p',String(sc)); gg.style.setProperty('--gc',sc<50?'#ef4444':sc<75?'#f59e0b':'#22c55e');
+      $('gnum').textContent=String(sc);
+      $('atsverdict').textContent=String(o.verdict||'');
+      $('atssum').textContent=String(o.summary||'');
+      listTo('atsgood',o.good); listTo('atsfix',o.fix);
+      var kw=$('atskw'); kw.textContent='';
+      (Array.isArray(o.keywords)?o.keywords:[]).slice(0,8).forEach(function(t){var s=document.createElement('span');s.className='tag';s.textContent=String(t);kw.appendChild(s)});
+      $('atsres').hidden=false; $('atslists').hidden=false;
+      note.textContent='An estimate based on your resume. Real ATS software varies.';
+    }catch(e){
+      note.textContent=(e&&(RERR[e.code]||ERR[e.code]))||'Could not check the score. Try again.';
+    }finally{btn.disabled=false}
+  }
+  $('atsgo').onclick=runAts;
+
+  window.addEventListener('focus',function(){if(hl==='ats'){hl='jobs';renderModes()}});
+  renderModes(); showView(); renderChips(); intro(); updateAll();
+
+  // Built-in helper used when Claude is not available (plain browser). Rule-based, not AI.
+  var SKILLS=['Python','Java','JavaScript','HTML','CSS','SQL','MySQL','SQLite','Excel','Power BI','Power Query','DAX','Tableau','Pandas','NumPy','Git','React','Node.js','Flask','Django','REST API','Statistics','Data Visualization','Data Cleaning','Communication','Problem Solving','Teamwork','Adaptability'];
+  function has(t,k){return new RegExp('(^|[^a-z])'+k.toLowerCase().replace(/[.+]/g,'\\$&')+'($|[^a-z])').test(t.toLowerCase())}
+  function mine(){return resumeText||profileText()}
+  function target(){var r=$('role').value.toLowerCase();return /data|analyst/.test(r||mine().toLowerCase())?['SQL','Excel','Python','Power BI','Tableau','Statistics','Data Cleaning','Data Visualization','Pandas']:['Python','Java','JavaScript','HTML','CSS','SQL','Git','React','REST API']}
+  function missing(){var t=mine();return target().filter(function(k){return !has(t,k)})}
+  function localAts(){
+    var t=mine(), words=t.split(/\s+/).length, good=[], fix=[], score=0;
+    function check(ok,pts,yes,no){if(ok){score+=pts;good.push(yes)}else fix.push(no)}
+    var list=target(), miss=missing();
+    score+=Math.round(40*(list.length-miss.length)/list.length);
+    if(miss.length<=list.length/2)good.push('Matches many skills for the target role');else fix.push('Add target-role skills you really have');
+    check(/@[\w-]+\.\w+/.test(t)&&/\d{10}/.test(t.replace(/[\s-]/g,'')),10,'Email and phone are present','Add your email and phone number');
+    check(/education/i.test(t)&&/project/i.test(t)&&/skill/i.test(t),15,'Clear Education, Projects and Skills headings','Use clear Education, Projects and Skills headings');
+    check(/\d+\s?%|\d+\+|\b\d+ (users|records|visuals|customers|reports)/i.test(t),15,'Includes measurable results','Add numbers to projects, such as records handled or time saved');
+    check(/linkedin|github/i.test(t),10,'Has a LinkedIn or GitHub link','Add LinkedIn and GitHub links');
+    check(words>=200&&words<=800,10,'Good length','Keep the resume between 200 and 800 words');
+    return {score:score,verdict:score>=75?'Strong resume':score>=50?'Good, needs improvement':'Needs more work',summary:'Scored on skill keywords, contact details, headings, numbers, links and length.',good:good.slice(0,4),fix:fix.slice(0,5),keywords:miss.slice(0,8)};
+  }
+  function localParse(){
+    var t=resumeSource, found=SKILLS.filter(function(k){return has(t,k)});
+    var edu=(t.match(/(B\.?\s?Tech|B\.?E\b|B\.?Sc|BCA|MCA|M\.?Tech|Bachelor|Master)[^\n]{0,120}/)||[''])[0];
+    return {role:has(t,'Power BI')||has(t,'Excel')?'Data Analyst':'Junior Software Developer',exp:'',bg:found.join(', '),edu:edu.trim(),proj:'',cert:''};
+  }
+  function localAnswer(q){
+    var x=q.toLowerCase(), m=missing().slice(0,4).join(', ')||'advanced practice in your current skills', r=$('role').value.trim()||'Data Analyst';
+    if(/interview|question|mock/.test(x))return 'Practise these for '+r+':\n1. Tell me about yourself.\n2. Walk me through one project and your part in it.\n3. What is the difference between WHERE and HAVING in SQL?\n4. Explain INNER JOIN and LEFT JOIN.\n5. How do you handle missing data?\n6. Why should we hire you as a fresher?';
+    if(/cover/.test(x))return 'Dear Hiring Manager,\n\nI am applying for the '+r+' role. I have built projects using the skills listed in my resume, and I learn quickly. I would welcome the chance to discuss how I can contribute.\n\nSincerely,\n[Your name]';
+    if(/salary|ctc|pay/.test(x))return 'I cannot look up live salary data here. Check the salary pages on Naukri, Glassdoor or AmbitionBox for your role and city.';
+    if(/learn|30 days|missing|skill/.test(x))return 'Skills to work on: '+m+'.\nWeek 1 and 2: learn the first two. Week 3: build a small project. Week 4: add it to your resume and practise interviews.';
+    if(/resume|improve/.test(x)){var a=localAts();return 'Your estimated score is '+a.score+'/100.\n'+(a.fix.join('\n')||'Tailor your keywords to each job.')}
+    if(/title|role|fit/.test(x))return 'Try: Data Analyst, Junior Software Developer, MIS Executive, Power BI Developer (fresher), Web Developer Trainee.';
+    if(/where|opening|job/.test(x))return 'Use the Find jobs cards for LinkedIn, Indeed, Naukri, Foundit and Internshala. Also check company career pages and your college placement cell.';
+    if(/project/.test(x))return 'Ideas: a sales dashboard in Power BI, a student record system with Python and MySQL, or a job application tracker in HTML, CSS and JavaScript.';
+    return 'This offline helper can answer about interviews, resume tips, skills, job titles, projects, cover letters and where to apply.';
+  }
+  var resumeSource='';
+  // Real AI in a plain browser: Google Gemini with the person's own key, kept only in this browser.
+  var hosted=location.protocol.indexOf('http')===0;
+  async function gemini(c){
+    var hide=function(t){return t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[email]').replace(/(\+91[\s-]?)?\b\d{10}\b/g,'[phone]')};
+    var body=JSON.stringify({systemInstruction:{parts:[{text:hide(c[0].content)}]},contents:c.slice(1).map(function(m){return {role:m.role==='assistant'?'model':'user',parts:[{text:hide(m.content)}]}})});
+    var models=['gemini-3.5-flash-lite','gemini-3.8-flash'], status=0;
+    for(var i=0;i<models.length;i++){
+      var r=await fetch(hosted?'/api/chat':'https://generativelanguage.googleapis.com/v1beta/models/'+models[i]+':generateContent',{method:'POST',headers:hosted?{'Content-Type':'application/json'}:{'Content-Type':'application/json','x-goog-api-key':store('gkey')},body:body,signal:ctl&&ctl.signal});
+      status=r.status;
+      if(hosted&&!r.ok){var why='';try{why=(await r.json()).error}catch(e){}throw new Error(why||status)}
+      if(r.ok){
+        var d=await r.json();
+        var t=(((d.candidates||[])[0]||{}).content||{}).parts;
+        t=(t||[]).map(function(x){return x.text||''}).join('');
+        if(t)return t;
+      }
+    }
+    throw new Error(status);
+  }
+  function keyButton(){
+    if(hosted){fetch('/api/status').then(function(r){return r.json()}).then(function(d){$('rbadge').textContent=d.ai?'AI key found':'No AI key'}).catch(function(){$('rbadge').textContent='Basic mode'});return}
+    var b=document.createElement('button'); b.type='button'; b.className='btn ghost small'; b.textContent=store('gkey')?'Change AI key':'Connect AI';
+    b.onclick=function(){
+      var k=window.prompt('Paste your Gemini API key from aistudio.google.com/apikey (leave empty to remove it):');
+      if(k===null)return;
+      store('gkey',k.trim()); b.textContent=k.trim()?'Change AI key':'Connect AI'; $('rbadge').textContent=k.trim()?'AI key added':'Basic mode';
+    };
+    $('clear').parentNode.insertBefore(b,$('clear'));
+    if(store('gkey'))$('rbadge').textContent='AI key added';
+  }
+  async function chromeAI(c){
+    var LM=self.LanguageModel; if(!LM)throw new Error('nochrome');
+    var av=await LM.availability(); if(av!=='available')throw new Error('nochrome');
+    var hide=function(t){return t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[email]').replace(/(\+91[\s-]?)?\b\d{10}\b/g,'[phone]')};
+    var init=[{role:'system',content:hide(c[0].content)}].concat(c.slice(1,-1).map(function(m){return {role:m.role==='assistant'?'assistant':'user',content:hide(m.content)}}));
+    var opts={initialPrompts:init,expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}],signal:ctl&&ctl.signal};
+    var ses; try{ses=await LM.create(opts)}catch(e){if(e&&e.name==='AbortError')throw e;delete opts.expectedInputs;delete opts.expectedOutputs;ses=await LM.create(opts)}
+    try{var out=await ses.prompt(hide(c[c.length-1].content),{signal:ctl&&ctl.signal}); if(!out)throw new Error('empty'); return out}
+    finally{try{ses.destroy()}catch(e){}}
+  }
+  function localHelper(){
+    var f=async function(c){
+      var q=c[c.length-1].content;
+      if(!hosted&&!store('gkey')){
+        try{return {text:await chromeAI(c)}}catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'}}
+        return {text:localAnswer(q)+'\n\nFor answers to any question, press Connect AI.'};
+      }
+      try{return {text:await gemini(c)}}
+      catch(e){
+        if(e.name==='AbortError')throw {code:'cancelled'};
+        return {text:'The AI could not answer: '+e.message}
+      }
+    };
+    f.json=async function(p){
+      if(hosted||store('gkey')){
+        try{
+          var t=await gemini([{content:'Reply with only valid JSON. [email] and [phone] mean the resume does include them.'},{role:'user',content:p}]);
+          var o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+          $('rbadge').textContent='AI enabled';
+          if(p.indexOf('Read this resume')===0)resumeSource=p.split('Resume:\n')[1]||'';
+          return o;
+        }catch(e){$('rbadge').textContent='Basic mode (AI unavailable)'}
+      }
+      if(p.indexOf('Read this resume')===0){resumeSource=p.split('Resume:\n')[1]||'';return localParse()}if(p.indexOf('You are an applicant')===0)return localAts();throw {code:'invalid_json'}};
+    return f;
+  }
+
+  samplePromise=(async function(){
+    try{sample=await claude.use('sample')}catch(e){sample=null}
+    if(!sample){sample=localHelper(); $('rbadge').textContent='Basic mode'; keyButton(); return}
+    try{var l=await sample.limits();canSearch=!!(l&&l.webSearch);canImages=!!(l&&l.images)}catch(e){}
+    $('rbadge').textContent='AI enabled'; $('rbadge').className='rz-badge';
+  })();
+})();
+</script>
+
+<style>
+html{scroll-behavior:smooth}
+.btn,.pill,.chip{transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover:not(:disabled),.pill:hover,.chip:hover{transform:translateY(-2px);filter:brightness(1.15);box-shadow:0 6px 16px rgba(255,122,89,.28)}
+.btn:active:not(:disabled),.chip:active{transform:translateY(0)}
+.job{transition:transform .2s,box-shadow .2s}
+.job:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.badge{transition:transform .2s}.job:hover .badge{transform:rotate(-8deg) scale(1.08)}
+.tag{transition:filter .15s}.tag:hover{filter:brightness(1.35)}
+input:focus,select:focus,textarea:focus{outline:2px solid #ff8a6b;outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:2px solid #ffb199;outline-offset:3px}
+.msg{animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+::selection{background:#ff8a6b;color:#1b1e2e}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#5b4b8a;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>
+document.querySelectorAll('.trk button').forEach(function(b){b.onclick=function(){
+  var g=b.dataset.go, tabs=document.querySelectorAll('#modes button'), ats=g==='ats'||g==='coach';
+  var pick=document.getElementById('rfile');
+  if(g==='rdrop'){pick.click();return}
+  if(g!=='rdrop'&&tabs.length>1)tabs[ats?1:0].click();
+  if(g==='ats'&&this.classList.contains('bn-cta'))pick.click();
+  var t=document.getElementById(g==='ats'?'vats':g==='coach'?'chat':g);
+  setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'start'})},50);
+}});
+</script>
+<style>
+.lg{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;overflow:auto;background:linear-gradient(135deg,#2a1620,#1b1838 55%,#0f2436);color:#f2f3fa}
+.lg form{display:flex;flex-direction:column;gap:10px;width:min(360px,100%);background:#1b1e2e;border:1px solid #363a58;border-radius:20px;padding:26px}
+.lg h2{margin:0;text-align:center}.lg .logo-l{width:64px;height:64px;margin:0 auto;border-radius:50%;background:#ff7a59;display:grid;place-items:center;font-size:30px}
+.lg input{width:100%;box-sizing:border-box;background:#25294a;color:#fff;border:1px solid #454a70;border-radius:10px;padding:11px;font:inherit}
+.lg ul{margin:0;padding:0;list-style:none;font-size:13px;color:#aeb3cc}.lg li::before{content:"○ "}.lg li.ok{color:#4ade80}.lg li.ok::before{content:"✓ "}
+.lg form .btn{background:#ff8a6b;color:#1b1e2e}
+.lg-err{color:#ff9a7d;margin:0;min-height:1.2em}
+.lg-note{margin:0;font-size:13px;line-height:1.5;color:#aeb3cc}.lg-note b{color:#f2f3fa}
+.lg form{gap:16px}.lg-f{display:flex;flex-direction:column;gap:5px}.lg-f[hidden]{display:none}.lg-f label{margin:0;color:#f2f3fa}.me .menu .btn{color:#f2f3fa}
+.lg-sw{margin:2px 0 0;text-align:center;font-size:14px;color:#aeb3cc}
+.lg-link{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#ff9a7d;cursor:pointer;text-decoration:underline}
+.me{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:900;margin:0}
+.me .av{width:42px;height:42px;border:0;border-radius:50%;background:linear-gradient(135deg,#ff7a59,#7c3aed);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.me .menu{position:absolute;right:0;top:50px;z-index:50;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:80vw;padding:14px;background:#1b1e2e;color:#f2f3fa;border:1px solid #363a58;border-radius:14px;overflow-wrap:anywhere}
+.me .menu[hidden]{display:none}
+
+/* Job site list: one card, rows split by lines */
+.sites{gap:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sites .job.site{background:transparent;border-radius:0;flex-direction:column;align-items:stretch;gap:10px;padding:16px 18px;color:var(--fg);text-decoration:none;border-top:1px solid var(--line);transition:background .2s}
+.sites .job.site:first-child{border-top:0}
+.sites .job.site:hover{transform:none;box-shadow:none;background:var(--field)}
+.sites .job.site:focus-visible{outline:3px solid var(--hot);outline-offset:-3px}
+.sites .job.site:hover .badge{transform:none}
+.sites .shead{display:flex;align-items:center;gap:14px}
+.sites .shead h3{flex:1;min-width:0;font-size:17px}
+.sites .badge{width:54px;height:54px;border-radius:14px;font-size:24px}
+.sites .job.site p{font-size:15px;opacity:1;color:var(--fg)}
+.explore{flex:none;font:600 13px var(--font-body);color:#15803d;background:rgba(34,197,94,.16);border-radius:99px;padding:4px 12px;text-decoration:none;transition:background .2s}
+.explore:hover,.explore:focus-visible{background:rgba(34,197,94,.3)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .explore{color:#22c55e;background:rgba(34,197,94,.14)}}
+:root[data-theme="dark"] .explore{color:#22c55e;background:rgba(34,197,94,.14)}
+.tagline h2{font:700 22px/1.25 var(--font-head);color:var(--fg)}
+.tl-sub{margin:4px 0 0;font-size:15px;color:var(--fg)}
+.tl-by{margin:2px 0 0;font-size:13px;color:var(--muted)}
+
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;margin:0 -12px;padding:10px 12px 10px;background:color-mix(in srgb,var(--bg2) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:0 0 18px 18px}
+.stick h1{margin:8px 0 0;font:700 clamp(20px,3.2vw,30px)/1.2 var(--font-head);text-wrap:balance}
+</style>
+<div class="lg" id="lg">
+  <form id="lgf" novalidate>
+    <div class="logo-l">📈</div>
+    <h2>Talentrack AI</h2>
+    <div class="lg-f"><label for="lge">Gmail</label><input id="lge" type="email" placeholder="name@gmail.com" autocomplete="username"></div>
+    <div class="lg-f" id="lgidw" hidden><label for="lgid">ID</label><input id="lgid" placeholder="e.g. name-2026@1" autocomplete="off"></div>
+    <div class="lg-f"><label for="lgp">Password</label><input id="lgp" type="password" autocomplete="new-password"></div>
+    <p class="lg-note" id="lgnote"><b>Note:</b> Your Gmail must contain both letters and numbers (e.g., name123@gmail.com). Your password must be at least 7 characters long and include at least one uppercase letter, numbers, and one special character (e.g., @, #, $, or !).</p>
+    <p class="lg-err" id="lgm" aria-live="polite"></p>
+    <button class="btn" type="submit" id="lgbtn">Create account</button>
+    <p class="lg-sw" id="lgsw">Already have an account? <button type="button" class="lg-link" id="lgtog">Sign in</button></p>
+  </form>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)}, box=$('lg'), shell=document.querySelector('.shell');
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function okEmail(e){return /^(?=[^@]*[a-z])(?=[^@]*\d)[a-z0-9._+-]+@gmail\.com$/i.test(e)}
+function okPass(p){return p.length>=7&&/[A-Z]/.test(p)&&/\d/.test(p)&&/[^A-Za-z0-9\s]/.test(p)}
+async function hash(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function idOf(u){return u&&u.num&&u.year?(u.email.split('@')[0].replace(/[0-9]/g,'')||'user')+'-'+u.year+'@'+u.num:''}
+function enter(u,fresh){
+  box.hidden=true;box.style.display='none';shell.inert=false;
+  u.year=u.year||new Date().getFullYear();
+  if(!u.remote){
+    if(!u.num){var used=Object.values(load('tt_users')||{}).map(function(v){return v.num||0});u.num=Math.max.apply(null,[load('tt_count')||0].concat(used))+1;save('tt_count',u.num)}
+    var all=load('tt_users')||{};all[u.email]=u;save('tt_users',all);
+  }
+  var name=u.email.split('@')[0].replace(/[0-9]/g,'')||'user';
+  var d=document.createElement('div');d.className='me';
+  var a=document.createElement('button');a.type='button';a.className='av';a.textContent=u.email[0].toUpperCase();a.setAttribute('aria-label','My account');a.setAttribute('aria-expanded','false');
+  var m=document.createElement('div');m.className='menu';m.hidden=true;
+  [u.email,'ID: '+name+'-'+u.year+'@'+u.num].forEach(function(x){var p=document.createElement('span');p.textContent=x;m.append(p)});
+  var o=document.createElement('button');o.type='button';o.className='btn ghost small';o.textContent='Log out';
+  o.onclick=function(){save('tt_session',null);save('tt_ruser',null);location.reload()};
+  m.append(o);d.append(a,m);document.body.append(d);
+  function show(v){m.hidden=!v;a.setAttribute('aria-expanded',String(v))}
+  a.onclick=function(){show(m.hidden)};
+  document.addEventListener('click',function(e){if(!d.contains(e.target))show(false)});
+  if(fresh)show(true);
+}
+var mode='up';
+function setMode(m){
+  mode=m;var up=m==='up';
+  $('lgnote').hidden=!up;$('lgidw').hidden=up;
+  $('lgbtn').textContent=up?'Create account':'Sign in';
+  $('lgp').setAttribute('autocomplete',up?'new-password':'current-password');
+  $('lgsw').firstChild.nodeValue=up?'Already have an account? ':"Don't have an account? ";
+  $('lgtog').textContent=up?'Sign in':'Sign up';
+  $('lgm').textContent='';
+}
+$('lgtog').onclick=function(){setMode(mode==='up'?'in':'up')};
+// Accounts are kept on the server (/api/signup, /api/signin) so they work on every browser and device.
+// If there is no backend (file opened directly or a static host), fall back to this browser's storage.
+async function api(path,body){
+  try{
+    var r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if((r.headers.get('content-type')||'').indexOf('application/json')<0)return (r.status===404||r.status===405||window.claude)?null:{ok:false,data:{error:'The server had a problem. Please try again in a minute.'}};
+    return {ok:r.ok,status:r.status,data:await r.json()};
+  }catch(e){
+    // No backend at all (file opened directly, or the online copy): use this browser. Otherwise say the server is unreachable.
+    if(location.protocol==='file:'||window.claude)return null;
+    return {ok:false,data:{error:'Cannot reach the server. Check that app.py is running, then try again.'}};
+  }
+}
+async function local(up,email,pw,idv){
+  var users=load('tt_users')||{}, m=$('lgm');
+  if(up){
+    if(users[email]){m.textContent='This Gmail already has an account. Please sign in.';return}
+  }else{
+    if(!users[email]){m.textContent='No account found for this Gmail. Please sign up.';return}
+    var want=idOf(users[email]), got=idv.toLowerCase();
+    if(want&&got!==want.toLowerCase()&&got!==String(users[email].id||'').toLowerCase()){m.textContent='This ID does not match this Gmail.';return}
+  }
+  var pass=await hash(email+'|'+pw);
+  if(users[email]&&users[email].pass!==pass){m.textContent='Wrong password for this Gmail.';return}
+  var u=users[email]||{email:email,pass:pass,id:'TT-'+(await hash(email)).slice(0,8).toUpperCase()};
+  var fresh=!users[email];users[email]=u;save('tt_users',users);save('tt_session',email);save('tt_ruser',null);
+  $('lgp').value='';$('lgid').value='';enter(u,fresh);
+}
+$('lgf').onsubmit=async function(ev){
+  ev.preventDefault();
+  var email=$('lge').value.trim().toLowerCase(), pw=$('lgp').value, idv=$('lgid').value.trim(), up=mode==='up', m=$('lgm');
+  if(!okEmail(email)){m.textContent='Gmail must look like name@gmail.com and contain both letters and numbers.';return}
+  if(up&&!okPass(pw)){m.textContent='Please follow the password note above.';return}
+  if(!up&&(!idv||!pw)){m.textContent='Enter your Gmail, ID and password.';return}
+  m.textContent='';$('lgbtn').disabled=true;
+  try{
+    var r=await api(up?'/api/signup':'/api/signin',{email:email,password:pw,id:idv});
+    // an account made earlier in this browser only is still allowed to sign in
+    if(r&&!up&&r.status===404&&(load('tt_users')||{})[email]&&(load('tt_users')||{})[email].pass)r=null;
+    if(r){
+      if(!r.ok){m.textContent=(r.data&&r.data.error)||'Something went wrong. Please try again.';return}
+      var ru=r.data.user;ru.remote=true;save('tt_ruser',ru);save('tt_session',null);
+      $('lgp').value='';$('lgid').value='';enter(ru,up);return;
+    }
+    await local(up,email,pw,idv);
+  }finally{$('lgbtn').disabled=false}
+};
+var s=load('tt_session'), all=load('tt_users')||{}, ru=load('tt_ruser');
+if(ru&&ru.email)enter(ru);else if(s&&all[s])enter(all[s]);else shell.inert=true;
+})();
+</script>
+<script>
+(function(){var v=document.getElementById('vats');
+function f(){document.getElementById('tagats').hidden=v.hidden;document.getElementById('tagjobs').hidden=!v.hidden;document.querySelector('.trk ol').hidden=!v.hidden;}
+new MutationObserver(f).observe(v,{attributes:true,attributeFilter:['hidden']});f()})();
+</script>
+<script>
+if(location.protocol==='file:'){
+  // If app.py is already running, move to it automatically
+  fetch('http://127.0.0.1:5000/api/status',{mode:'no-cors'}).then(function(){location.replace('http://127.0.0.1:5000')}).catch(function(){});
+  var w=document.createElement('div');
+  w.setAttribute('role','alert');
+  w.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2000;padding:14px 18px;background:#ff8a6b;color:#1b1e2e;font-weight:600;text-align:center';
+  w.textContent='AI is off because this page was opened as a file. Double-click start.bat in this folder, or open ';
+  var l=document.createElement('a');l.href='http://127.0.0.1:5000';l.textContent='http://127.0.0.1:5000';l.style.color='#1b1e2e';
+  w.append(l);document.body.append(w);
+}
+</script>
+</body></html>
